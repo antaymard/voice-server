@@ -54,7 +54,12 @@ import {
 import type { Config } from "../config.ts";
 import type { Decider, DecisionAnswer, DecisionQuestion } from "../decide.ts";
 import { toSessionUpdate } from "../realtime/bridge.ts";
-import { connectTranscription, rawDataToBuffer, type Transcription } from "../realtime/upstream.ts";
+import {
+  connectTranscription,
+  describeDrop,
+  rawDataToBuffer,
+  type Transcription,
+} from "../realtime/upstream.ts";
 import { resolveLlm, type ChatMessage, type Llm, type ToolCall } from "./llm.ts";
 import { TTS_BYTES_PER_SECOND, TTS_SAMPLE_RATE, type Tts, type TtsStream } from "./tts.ts";
 
@@ -78,6 +83,19 @@ const EST_BYTES_PER_CHAR = TTS_BYTES_PER_SECOND / 15;
 const PLAYBACK_MARGIN_MS = 250;
 /** Share of the user's word pairs found in the assistant's speech that marks an echo. */
 const ECHO_MATCH_RATIO = 0.6;
+/**
+ * The transcription service sometimes closes a connection mid-conversation,
+ * with no error. It is reopened this many times in a row before the session
+ * gives up…
+ */
+const MAX_UPSTREAM_RECONNECTS = 3;
+/** …a connection that lasted this long starts the count over. */
+const UPSTREAM_STABLE_MS = 30_000;
+/**
+ * A turn left open by a lost connection: if the new one hears no speech
+ * within this delay, the user had finished, and the turn is ended here.
+ */
+const STALE_TURN_MS = 1500;
 
 const VOICE_PREAMBLE =
   "You are a voice assistant in a live spoken conversation. Everything you write is read aloud: " +
@@ -314,6 +332,8 @@ export function runConverseSession(
   let finished = false;
   let idleTimer: NodeJS.Timeout | null = null;
   let sessionTimer: NodeJS.Timeout | null = null;
+  let upstreamReconnects = 0;
+  let staleTurnTimer: NodeJS.Timeout | null = null;
 
   // Conversation state.
   const history: ChatMessage[] = [];
@@ -388,7 +408,7 @@ export function runConverseSession(
   const finish = (code: number, reason: string): void => {
     if (finished) return;
     finished = true;
-    for (const t of [idleTimer, sessionTimer, settleTimer, current?.clearTimer]) if (t) clearTimeout(t);
+    for (const t of [idleTimer, sessionTimer, settleTimer, staleTurnTimer, current?.clearTimer]) if (t) clearTimeout(t);
     current?.abort.abort();
     for (const waiter of waiters.values()) waiter.resolve(null);
     waiters.clear();
@@ -1139,6 +1159,8 @@ export function runConverseSession(
   };
 
   const onTurn = (reported: TurnPhase): void => {
+    if (staleTurnTimer) clearTimeout(staleTurnTimer); // the new connection hears the turn
+    staleTurnTimer = null;
     if (deaf()) return;
     // We may have answered at the pause without waiting for the turn's end;
     // the user picking up again is then a new turn talking over the reply.
@@ -1224,9 +1246,27 @@ export function runConverseSession(
 
   // --- Transcription upstream ----------------------------------------------
 
-  const connectUpstream = (start: ConverseStartParams, llmName: string, llmModel: string): void => {
+  const connectUpstream = (
+    start: ConverseStartParams,
+    llmName: string,
+    llmModel: string,
+    reconnecting = false,
+  ): void => {
     upstream = connectTranscription(deps.realtime, config.realtimeModel, toSessionUpdate(start), {
-      onReady: (requestId) =>
+      onReady: (requestId) => {
+        if (reconnecting) {
+          console.info(`[converse] transcription reconnected (request ${requestId})`);
+          // The new connection knows nothing of a turn the old one left open.
+          // If the user is still speaking, it reports a turn start soon enough
+          // and their words carry on in the same turn; if not, end it here.
+          if (turnOpen && !finished) {
+            staleTurnTimer = setTimeout(() => {
+              staleTurnTimer = null;
+              if (!finished && turnOpen) onTurn("end");
+            }, STALE_TURN_MS);
+          }
+          return;
+        }
         send({
           type: "ready",
           requestId,
@@ -1237,7 +1277,8 @@ export function runConverseSession(
           deciderModel: deciding() ? config.deciderModel : null,
           brain: start.brain,
           audio: { encoding: "pcm_s16le", sampleRate: TTS_SAMPLE_RATE, channels: 1 },
-        }),
+        });
+      },
       onDelta: onTranscript,
       onTurn: ({ phase }) => onTurn(phase),
       // Nothing here asks for the final transcript, so getting one means the
@@ -1245,6 +1286,22 @@ export function runConverseSession(
       onDone: () => fail("upstream_error", "The transcription session ended", CLOSE_UPSTREAM_ERROR),
       onError: (code, message) =>
         fail(code, message, code === "server_error" ? CLOSE_INTERNAL : CLOSE_UPSTREAM_ERROR),
+      // Closed by the service mid-conversation: open a new connection rather
+      // than end the conversation. The audio that arrives meanwhile is held
+      // and sent once the new one is ready.
+      onDropped: (drop) => {
+        if (finished) return;
+        if (drop.durationMs >= UPSTREAM_STABLE_MS) upstreamReconnects = 0;
+        if (upstreamReconnects >= MAX_UPSTREAM_RECONNECTS) {
+          fail("upstream_error", `Upstream connection closed unexpectedly (${describeDrop(drop)})`, CLOSE_UPSTREAM_ERROR);
+          return;
+        }
+        upstreamReconnects += 1;
+        console.warn(
+          `[converse] reconnecting to the transcription service (${upstreamReconnects}/${MAX_UPSTREAM_RECONNECTS})`,
+        );
+        connectUpstream(start, llmName, llmModel, true);
+      },
     });
   };
 

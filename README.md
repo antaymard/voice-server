@@ -645,6 +645,13 @@ assistant's speech** (PCM s16le mono 24 kHz, see `ready.audio`):
 | `response_error` | `responseId, code, message` | `llm_error` / `tts_error`; the session goes on |
 | `error` | `code, message` | fatal, same codes as `/v1/realtime`, then close |
 
+If Mistral closes the transcription connection mid-conversation (it does so
+now and then, without an error), the server opens a new one and the client
+sees nothing: the audio sent meanwhile is held, and a turn left open goes on
+over the new connection, or ends after 1.5 s of nothing heard. After 3 such
+closes in a row (a connection lasting 30 s resets the count), the session
+ends with `upstream_error` / `4502`, its message saying how Mistral closed.
+
 **Choosing the LLM.** Any endpoint that speaks the OpenAI chat-completions
 protocol with streaming and tool calls works. The default is Mistral
 (`mistral-small-latest`, with your `MISTRAL_API_KEY`).

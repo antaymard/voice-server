@@ -12,7 +12,8 @@
  *   `transcription.language` on the first audio append, one
  *   `transcription.text.delta` ("p1 ", "p2 ", ...) per append, and
  *   `transcription.done` on `input_audio.end`. An append whose audio decodes
- *   to the ASCII string "KILL" terminates the socket (simulates upstream death);
+ *   to the ASCII string "KILL" terminates the socket (simulates upstream death),
+ *   "CLOSE:<code>:<reason>" closes it with that close frame;
  *   "TURN:<phase>" / "SAY:<text>" script a turn event / a transcript delta.
  *   Voxtral 3: with `diarize`, each append yields a `transcription.segment`
  *   (speaker_1, null timestamps) instead of a delta; with `turn_detection`,
@@ -52,6 +53,8 @@ export type MockMistral = {
   };
   /** Realtime speech connections are dropped as soon as they open. */
   failSpeechRealtime: boolean;
+  /** Realtime transcription connections opened so far. */
+  readonly realtimeConnections: number;
   close: () => Promise<void>;
 };
 
@@ -122,6 +125,7 @@ export function startMockMistral(port = 0): Promise<MockMistral> {
     speechRealtime: null,
   };
   const flags = { failSpeechRealtime: false };
+  let realtimeConnections = 0;
   const httpServer = createServer((req, res) => {
     if (req.method === "POST" && req.url === "/v1/audio/transcriptions") {
       const auth = req.headers.authorization ?? "";
@@ -248,6 +252,7 @@ export function startMockMistral(port = 0): Promise<MockMistral> {
   });
 
   wss.on("connection", (ws, req) => {
+    realtimeConnections += 1;
     const model =
       new URL(req.url ?? "", "http://localhost").searchParams.get("model") ?? "mock-model";
     let audioFormat: unknown = { encoding: "pcm_s16le", sample_rate: 16000 };
@@ -298,6 +303,11 @@ export function startMockMistral(port = 0): Promise<MockMistral> {
           const audio = Buffer.from(String(msg.audio ?? ""), "base64");
           if (audio.toString("utf8") === "KILL") {
             ws.terminate();
+            return;
+          }
+          const closing = /^CLOSE:(\d+):(.*)$/s.exec(audio.toString("utf8"));
+          if (closing) {
+            ws.close(Number(closing[1]), closing[2]);
             return;
           }
           // Scripted conversations (for /v1/converse tests): "TURN:<phase>"
@@ -375,6 +385,9 @@ export function startMockMistral(port = 0): Promise<MockMistral> {
         },
         set failSpeechRealtime(value: boolean) {
           flags.failSpeechRealtime = value;
+        },
+        get realtimeConnections() {
+          return realtimeConnections;
         },
         close: () =>
           new Promise<void>((done) => {
