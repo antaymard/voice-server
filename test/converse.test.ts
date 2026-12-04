@@ -641,6 +641,74 @@ test("an LLM failure ends the response, not the session", async () => {
   c.ws.close();
 });
 
+// --- The transcription service closing the connection ----------------------
+
+/** Has the server opened a new transcription connection since `before` were open? */
+async function reconnected(before: number): Promise<void> {
+  const deadline = Date.now() + 3000;
+  while (mistral.realtimeConnections <= before) {
+    if (Date.now() > deadline) throw new Error("The transcription connection was not reopened");
+    await sleep(10);
+  }
+}
+
+test("a transcription connection closed by the service is reopened, and the conversation goes on", async () => {
+  const c = await open({ brain: "client" });
+  await c.next("ready");
+  const before = mistral.realtimeConnections;
+  c.ws.send(Buffer.from("KILL"));
+  await reconnected(before);
+  c.turn("start");
+  c.say("toujours là ?");
+  c.turn("end");
+  assert.equal((await c.next("user_turn")).text, "toujours là ?");
+  assert.equal(c.events.filter((e) => e.type === "ready").length, 1); // the client saw nothing
+  assert.equal(c.events.some((e) => e.type === "error"), false);
+  c.ws.close();
+});
+
+test("a turn cut by a lost connection carries on over the new one", async () => {
+  const c = await open({ brain: "client" });
+  await c.next("ready");
+  c.turn("start");
+  c.say("salut ");
+  const before = mistral.realtimeConnections;
+  c.ws.send(Buffer.from("KILL"));
+  await reconnected(before);
+  c.say("toi");
+  c.turn("end");
+  assert.equal((await c.next("user_turn")).text, "salut toi");
+  c.ws.close();
+});
+
+test("a turn left open by a lost connection ends if the user said nothing more", async () => {
+  const c = await open({ brain: "client" });
+  await c.next("ready");
+  c.turn("start");
+  c.say("crée un node");
+  const before = mistral.realtimeConnections;
+  c.ws.send(Buffer.from("KILL"));
+  await reconnected(before);
+  assert.equal((await c.next("user_turn")).text, "crée un node");
+  assert.equal(c.events.some((e) => e.type === "error"), false);
+  c.ws.close();
+});
+
+test("a transcription service that keeps closing ends the session, saying how it closed", async () => {
+  const c = await open({ brain: "client" });
+  await c.next("ready");
+  for (let i = 0; i < 3; i += 1) {
+    const before = mistral.realtimeConnections;
+    c.ws.send(Buffer.from("KILL"));
+    await reconnected(before);
+  }
+  c.ws.send(Buffer.from("CLOSE:4001:mock: closed"));
+  const error = await c.next("error");
+  assert.equal(error.code, "upstream_error");
+  assert.match(error.message, /close 4001 "mock: closed"/);
+  assert.equal((await c.closed).code, 4502);
+});
+
 test("invalid start options are rejected", async () => {
   const c = await open({ tools: [{ name: "bad name" }] });
   assert.equal((await c.closed).code, 4400);
