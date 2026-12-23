@@ -13,7 +13,7 @@ your TypeScript reads `segment.start`/`end` as always-numbers, see
 |---|---|---|
 | Bulk transcription | `voxtral-mini-latest` | `voxtral-mini-transcribe-3-0` (or `voxtral-small-transcribe-3-0` per request) |
 | Realtime transcription | `voxtral-mini-transcribe-realtime-2602` | `voxtral-mini-transcribe-realtime-3-0` |
-| Text to speech | `voxtral-mini-tts-2603` | `voxtral-mini-tts-3-0` |
+| Text to speech | `voxtral-mini-tts-2603` | `voxtral-mini-tts-3-1` |
 
 Endpoints, auth, error envelope and close codes are unchanged.
 
@@ -197,12 +197,13 @@ await synthesizeSpeech(
   playful, proud, reflective, resigned, sad, sarcastic, skeptical, somber,
   surprised, tense, tired, urgent, warm, wistful.
 - 5 paces: very-slow, slow, moderate, fast, very-fast.
+- Pauses (Voxtral TTS 3.1): `[pause]`, `[pause=long]`.
 - One emotion and one pace tag can be combined (`[emotion=calm][pace=slow]`).
 - Documented for English; expected to work in French, German, Spanish,
   Italian, Portuguese and Hindi. Unknown values are silently ignored, so
   check your spelling by ear.
 
-**Expressiveness.** `expressiveness: 1.0–5.0` — higher gives a stronger
+**Expressiveness.** `expressiveness: 1.0–4.0` — higher gives a stronger
 delivery but drifts further from the original voice.
 
 **Custom pronunciation.** Fix how a word is said with IPA phonemes, one symbol

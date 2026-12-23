@@ -236,7 +236,7 @@ Powered by Mistral's [Voxtral TTS](https://docs.mistral.ai/studio-api/audio/text
 | `ref_audio` | no | — | base64 audio for one-off zero-shot voice cloning |
 | `model` | no | `TTS_MODEL` | override the synthesis model |
 | `stream` | no | `true` | stream audio as it is generated (lowest latency) |
-| `expressiveness` | no | Mistral's | 1.0–5.0: stronger emotional delivery, at the cost of similarity to the voice |
+| `expressiveness` | no | Mistral's | 1.0–4.0: stronger emotional delivery, at the cost of similarity to the voice |
 | `phoneme_hints` | no | — | custom pronunciation: `{ "tomato": ["t","ə","m","ɑ","t","oʊ"] }` — one IPA symbol per item; unknown symbols → `400` listing the supported ones |
 | `conversation_history` | no | — | prior turns, oldest first, alternating and ending with `user`: `[{ "role": "user", "audio": "<b64>" }, { "role": "assistant", "text": "…", "audio": "<b64>" }, …]` — the reply's tone fits the conversation. Needs a Voxtral 3 preset `voice`; not with `ref_audio` |
 
@@ -250,7 +250,8 @@ they apply to, and are not spoken: `"[emotion=happy]We passed the audit!
 `skeptical`, `somber`, `surprised`, `tense`, `tired`, `urgent`, `warm`,
 `wistful`) and 5 paces (`very-slow`, `slow`, `moderate`, `fast`,
 `very-fast`). Documented for English, expected to work in fr/de/es/it/pt/hi;
-unknown values are silently ignored. Voxtral 2 per-emotion presets (e.g.
+unknown values are silently ignored. Voxtral 3.1 adds `[pause]` and
+`[pause=long]`. Voxtral 2 per-emotion presets (e.g.
 `gb_jane_sad`) still work. The request body is capped at `MAX_UPLOAD_BYTES`
 (it may carry base64 audio).
 
@@ -770,7 +771,7 @@ new Audio(URL.createObjectURL(await res.blob())).play();
 | `PORT` | no | `3000` | injected by Railway |
 | `BATCH_MODEL` | no | `voxtral-mini-transcribe-3-0` | bulk transcription model (`voxtral-small-transcribe-3-0` = higher quality) |
 | `REALTIME_MODEL` | no | `voxtral-mini-transcribe-realtime-3-0` | realtime model |
-| `TTS_MODEL` | no | `voxtral-mini-tts-3-0` | text-to-speech model |
+| `TTS_MODEL` | no | `voxtral-mini-tts-3-1` | text-to-speech model |
 | `TTS_VOICE` | no | set in the `Dockerfile` | default voice id for `/v1/speak` and `/v1/converse`. The image sets this deployment's voice (a Mistral preset voice, used for every language: a Voxtral voice is not tied to one); a variable on the host overrides it. Unset outside Docker = Mistral's default |
 | `TTS_FORMAT` | no | `pcm` | default output format when the request omits one |
 | `MAX_TTS_CHARS` | no | `8000` | max characters per `/v1/speak` request |

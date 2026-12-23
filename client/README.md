@@ -134,7 +134,7 @@ async function say(text: string) {
       token: import.meta.env.VITE_VOICE_SERVER_TOKEN,
       format: "mp3",
       // voice: "voice_592",        // preset/saved voice id (see listVoices)
-      // expressiveness: 2,         // 1-5, stronger delivery
+      // expressiveness: 2,         // 1-4, stronger delivery
       // phonemeHints: { tomato: ["t", "ə", "m", "ɑ", "t", "oʊ"] }, // custom pronunciation (IPA)
     });
     const url = URL.createObjectURL(await res.blob());

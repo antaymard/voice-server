@@ -265,7 +265,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     allowedOrigins,
     batchModel: env["BATCH_MODEL"] || "voxtral-mini-transcribe-3-0",
     realtimeModel: env["REALTIME_MODEL"] || "voxtral-mini-transcribe-realtime-3-0",
-    ttsModel: env["TTS_MODEL"] || "voxtral-mini-tts-3-0",
+    ttsModel: env["TTS_MODEL"] || "voxtral-mini-tts-3-1",
     ttsVoice: env["TTS_VOICE"] || "",
     ttsFormat: ttsFormat as SpeechFormat,
     maxTtsChars: intEnv(env, "MAX_TTS_CHARS", 8000),

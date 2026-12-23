@@ -151,7 +151,7 @@ test("defaults to Voxtral TTS 3 and forwards the new Voxtral 3 options", async (
   assert.equal(res.status, 200);
   await res.arrayBuffer();
   const sent = mock.received.speech!;
-  assert.equal(sent["model"], "voxtral-mini-tts-3-0");
+  assert.equal(sent["model"], "voxtral-mini-tts-3-1");
   assert.equal(sent["input"], "[emotion=happy]We passed the audit!");
   assert.equal(sent["voice_id"], "voice_592");
   assert.equal(sent["expressiveness"], 1.5);
