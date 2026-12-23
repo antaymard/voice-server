@@ -44,9 +44,9 @@ type ParsedRequest = {
 
 class RequestError extends Error {}
 
-/** Voxtral 3 documents expressiveness in [1.0, 5.0]; >= 1 trades voice similarity for delivery. */
+/** Voxtral 3 documents expressiveness in [1.0, 4.0]; >= 1 trades voice similarity for delivery. */
 const MIN_EXPRESSIVENESS = 1;
-const MAX_EXPRESSIVENESS = 5;
+const MAX_EXPRESSIVENESS = 4;
 const PHONEMES: ReadonlySet<string> = new Set(Object.values(IPAPhoneme));
 
 function parseExpressiveness(value: unknown): number | undefined {

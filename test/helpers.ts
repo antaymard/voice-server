@@ -13,7 +13,7 @@ export function makeConfig(overrides: Partial<Config> = {}): Config {
     allowedOrigins: "*",
     batchModel: "voxtral-mini-transcribe-3-0",
     realtimeModel: "voxtral-mini-transcribe-realtime-3-0",
-    ttsModel: "voxtral-mini-tts-3-0",
+    ttsModel: "voxtral-mini-tts-3-1",
     ttsVoice: "",
     ttsFormat: "pcm",
     maxTtsChars: 8000,
