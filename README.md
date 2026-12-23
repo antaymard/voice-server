@@ -232,7 +232,7 @@ Powered by Mistral's [Voxtral TTS](https://docs.mistral.ai/studio-api/audio/text
 |---|---|---|---|
 | `input` | yes | — | text to synthesize (≤ `MAX_TTS_CHARS`), may contain emotion/pace tags (below) |
 | `format` | no | `pcm` | `pcm`, `wav`, `mp3`, `flac` or `opus` |
-| `voice` | no | `TTS_VOICE` | preset or saved voice id (see `GET /v1/voices`); omit for the Mistral default |
+| `voice` | no | Marie (`ttsVoice` in `src/config.ts`) | preset or saved voice id (see `GET /v1/voices`) |
 | `ref_audio` | no | — | base64 audio for one-off zero-shot voice cloning |
 | `model` | no | `voxtral-mini-tts-3-1` | override the synthesis model |
 | `stream` | no | `true` | stream audio as it is generated (lowest latency) |
@@ -589,7 +589,7 @@ What the server does for you:
    | `actEarly` | `true` | consult the model mid-sentence (extra LLM calls: a few per long sentence; none without `immediate`/`speculative` tools) |
    | `history` | `[]` | `[{ role: "user" \| "assistant", content }]` to resume a conversation |
    | `provider`, `model` | server default | which LLM to use; must be allowed by the server (see below) |
-   | `voice` | `TTS_VOICE` | voice id for the replies |
+   | `voice` | Marie (`ttsVoice` in `src/config.ts`) | voice id for the replies |
    | `bargeIn` | `true` | let the user interrupt by speaking. `false` ignores the mic entirely while the assistant speaks |
    | `speculate` | `true` | prepare the reply on `eager_end` |
    | `decide` | `true` | use the server's decision model for the judgment calls above (`false`: rules of thumb) |
@@ -771,7 +771,6 @@ new Audio(URL.createObjectURL(await res.blob())).play();
 | `PORT` | no | `3000` | injected by Railway |
 | `BATCH_MODEL` | no | `voxtral-mini-transcribe-3-0` | bulk transcription model (`voxtral-small-transcribe-3-0` = higher quality) |
 | `REALTIME_MODEL` | no | `voxtral-mini-transcribe-realtime-3-0` | realtime model |
-| `TTS_VOICE` | no | set in the `Dockerfile` | default voice id for `/v1/speak` and `/v1/converse`. The image sets this deployment's voice (a Mistral preset voice, used for every language: a Voxtral voice is not tied to one); a variable on the host overrides it. Unset outside Docker = Mistral's default |
 | `TTS_FORMAT` | no | `pcm` | default output format when the request omits one |
 | `MAX_TTS_CHARS` | no | `8000` | max characters per `/v1/speak` request |
 | `MAX_UPLOAD_BYTES` | no | `26214400` (25 MB) | bulk upload cap (also caps `/v1/speak` bodies) |
