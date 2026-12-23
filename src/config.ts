@@ -268,7 +268,9 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     // Set here only, no environment variable: a stale one on the host would
     // silently override it. A request can still pass `model` to /v1/speak.
     ttsModel: "voxtral-mini-tts-3-1",
-    ttsVoice: env["TTS_VOICE"] || "",
+    // Mistral's preset "Marie - Neutral" (`fr_marie_neutral`), used for every
+    // language. Set here only, like the model; a client can still pick a voice.
+    ttsVoice: "5a271406-039d-46fe-835b-fbbb00eaf08d",
     ttsFormat: ttsFormat as SpeechFormat,
     maxTtsChars: intEnv(env, "MAX_TTS_CHARS", 8000),
     maxUploadBytes: intEnv(env, "MAX_UPLOAD_BYTES", 25 * 1024 * 1024),
