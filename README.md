@@ -234,7 +234,7 @@ Powered by Mistral's [Voxtral TTS](https://docs.mistral.ai/studio-api/audio/text
 | `format` | no | `pcm` | `pcm`, `wav`, `mp3`, `flac` or `opus` |
 | `voice` | no | `TTS_VOICE` | preset or saved voice id (see `GET /v1/voices`); omit for the Mistral default |
 | `ref_audio` | no | — | base64 audio for one-off zero-shot voice cloning |
-| `model` | no | `TTS_MODEL` | override the synthesis model |
+| `model` | no | `voxtral-mini-tts-3-1` | override the synthesis model |
 | `stream` | no | `true` | stream audio as it is generated (lowest latency) |
 | `expressiveness` | no | Mistral's | 1.0–4.0: stronger emotional delivery, at the cost of similarity to the voice |
 | `phoneme_hints` | no | — | custom pronunciation: `{ "tomato": ["t","ə","m","ɑ","t","oʊ"] }` — one IPA symbol per item; unknown symbols → `400` listing the supported ones |
@@ -771,7 +771,6 @@ new Audio(URL.createObjectURL(await res.blob())).play();
 | `PORT` | no | `3000` | injected by Railway |
 | `BATCH_MODEL` | no | `voxtral-mini-transcribe-3-0` | bulk transcription model (`voxtral-small-transcribe-3-0` = higher quality) |
 | `REALTIME_MODEL` | no | `voxtral-mini-transcribe-realtime-3-0` | realtime model |
-| `TTS_MODEL` | no | `voxtral-mini-tts-3-1` | text-to-speech model |
 | `TTS_VOICE` | no | set in the `Dockerfile` | default voice id for `/v1/speak` and `/v1/converse`. The image sets this deployment's voice (a Mistral preset voice, used for every language: a Voxtral voice is not tied to one); a variable on the host overrides it. Unset outside Docker = Mistral's default |
 | `TTS_FORMAT` | no | `pcm` | default output format when the request omits one |
 | `MAX_TTS_CHARS` | no | `8000` | max characters per `/v1/speak` request |
@@ -871,7 +870,7 @@ on :9098 with `GLADIA_API_KEY=any GLADIA_BASE_URL=http://127.0.0.1:9098`).
 
 - Voxtral 3 is in **public preview** at Mistral. To roll back, set
   `BATCH_MODEL=voxtral-mini-2602`, `REALTIME_MODEL=voxtral-mini-transcribe-realtime-2602`,
-  `TTS_MODEL=voxtral-mini-tts-2603` (the Voxtral 3–only options then fail upstream).
+  and `ttsModel` to `voxtral-mini-tts-2603` in `src/config.ts` (the Voxtral 3–only options then fail upstream).
 - Realtime (Mistral): `diarize` and `turnDetection` are mutually exclusive
   (Mistral limitation); realtime segments carry no timestamps.
 - Live conversation is a first version: no React hook yet (use
