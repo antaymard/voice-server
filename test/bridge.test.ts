@@ -134,7 +134,7 @@ test("Voxtral 3 session options go upstream in the first session.update", async 
     {
       type: "ready",
       requestId: undefined,
-      model: "voxtral-mini-transcribe-realtime-3-0",
+      model: "voxtral-mini-transcribe-realtime-3-1",
       sampleRate: 16000,
       targetDelayMs: 1200,
       language: "fr",
