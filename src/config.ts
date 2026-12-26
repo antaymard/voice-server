@@ -264,7 +264,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     sessionTokenMaxTtlSec: intEnv(env, "SESSION_TOKEN_MAX_TTL_SEC", 60 * 60),
     allowedOrigins,
     batchModel: env["BATCH_MODEL"] || "voxtral-mini-transcribe-3-0",
-    realtimeModel: env["REALTIME_MODEL"] || "voxtral-mini-transcribe-realtime-3-0",
+    realtimeModel: env["REALTIME_MODEL"] || "voxtral-mini-transcribe-realtime-3-1",
     // Set here only, no environment variable: a stale one on the host would
     // silently override it. A request can still pass `model` to /v1/speak.
     ttsModel: "voxtral-mini-tts-3-1",

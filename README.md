@@ -770,7 +770,7 @@ new Audio(URL.createObjectURL(await res.blob())).play();
 | `SESSION_TOKEN_MAX_TTL_SEC` | no | `3600` | longest lifetime `/v1/tokens` grants a session token |
 | `PORT` | no | `3000` | injected by Railway |
 | `BATCH_MODEL` | no | `voxtral-mini-transcribe-3-0` | bulk transcription model (`voxtral-small-transcribe-3-0` = higher quality) |
-| `REALTIME_MODEL` | no | `voxtral-mini-transcribe-realtime-3-0` | realtime model |
+| `REALTIME_MODEL` | no | `voxtral-mini-transcribe-realtime-3-1` | realtime model |
 | `TTS_FORMAT` | no | `pcm` | default output format when the request omits one |
 | `MAX_TTS_CHARS` | no | `8000` | max characters per `/v1/speak` request |
 | `MAX_UPLOAD_BYTES` | no | `26214400` (25 MB) | bulk upload cap (also caps `/v1/speak` bodies) |

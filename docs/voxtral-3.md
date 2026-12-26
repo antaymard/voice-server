@@ -12,7 +12,7 @@ your TypeScript reads `segment.start`/`end` as always-numbers, see
 | | Before (Voxtral 2) | Now (Voxtral 3) |
 |---|---|---|
 | Bulk transcription | `voxtral-mini-latest` | `voxtral-mini-transcribe-3-0` (or `voxtral-small-transcribe-3-0` per request) |
-| Realtime transcription | `voxtral-mini-transcribe-realtime-2602` | `voxtral-mini-transcribe-realtime-3-0` |
+| Realtime transcription | `voxtral-mini-transcribe-realtime-2602` | `voxtral-mini-transcribe-realtime-3-1` |
 | Text to speech | `voxtral-mini-tts-2603` | `voxtral-mini-tts-3-1` |
 
 Endpoints, auth, error envelope and close codes are unchanged.

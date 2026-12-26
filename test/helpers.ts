@@ -12,7 +12,7 @@ export function makeConfig(overrides: Partial<Config> = {}): Config {
     sessionTokenMaxTtlSec: 3600,
     allowedOrigins: "*",
     batchModel: "voxtral-mini-transcribe-3-0",
-    realtimeModel: "voxtral-mini-transcribe-realtime-3-0",
+    realtimeModel: "voxtral-mini-transcribe-realtime-3-1",
     ttsModel: "voxtral-mini-tts-3-1",
     ttsVoice: "",
     ttsFormat: "pcm",
